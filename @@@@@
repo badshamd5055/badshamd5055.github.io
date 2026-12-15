@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ভিডিও</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffd84d;--ink:#1b1b3a;--pink:#ff4f8b;--card:#fffaf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",sans-serif}
+header{padding:28px 16px 12px;max-width:900px;margin:auto}
+h1{margin:0;font-size:2rem;font-weight:700}
+header p{margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;max-width:900px;margin:auto;padding:16px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:5px 5px 0 var(--ink);text-align:left;padding:0;font:inherit;color:inherit}
+.card:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.card img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+.card span{display:block;padding:10px 12px;font-weight:600}
+#modal{position:fixed;inset:0;background:rgba(27,27,58,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#modal.open{display:flex}
+.box{background:var(--card);border:3px solid var(--ink);border-radius:14px;width:100%;max-width:560px;padding:16px}
+#ad{min-height:180px;border:2px dashed var(--ink);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;margin:10px 0}
+button.go{width:100%;padding:12px;font:inherit;font-weight:700;font-size:1.1rem;border:3px solid var(--ink);border-radius:10px;background:var(--pink);color:#fff;cursor:pointer}
+button.go:disabled{background:#ccc;color:#666;cursor:not-allowed}
+button.close{float:right;border:0;background:none;font-size:1.6rem;cursor:pointer}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+footer{text-align:center;padding:20px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <p>যেটা ভালো লাগে সেটায় চাপুন।</p>
+</header>
+
+<main class="grid" id="list"></main>
+
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="box">
+    <button class="close" id="close" aria-label="বন্ধ করুন">×</button>
+    <h2 id="vtitle" style="margin:0 0 4px;font-size:1.2rem"></h2>
+    <div id="gate">
+      <div id="ad">এখানে অ্যাড দেখাবে</div>
+      <button class="go" id="play" disabled></button>
+    </div>
+    <div id="player"></div>
+  </div>
+</div>
+
+<footer></footer>
+
+<script>
+/* ভিডিও যোগ করতে নিচের তালিকায় নতুন লাইন বসান।
+   id = YouTube ভিডিওর ঠিকানার শেষের অংশ (watch?v= এর পরে)। */
+const VIDEOS = [
+  {title:"নমুনা ভিডিও ১", id:"dQw4w9WgXcQ"},
+  {title:"নমুনা ভিডিও ২", id:"dQw4w9WgXcQ"},
+  {title:"নমুনা ভিডিও ৩", id:"dQw4w9WgXcQ"}
+];
+const WAIT = 15; /* অ্যাড দেখার সেকেন্ড */
+
+const list = document.getElementById("list");
+const modal = document.getElementById("modal");
+const playBtn = document.getElementById("play");
+let timer = null, current = null;
+
+VIDEOS.forEach(function(v){
+  const b = document.createElement("button");
+  b.className = "card";
+  b.innerHTML = '<img alt="" src="https://img.youtube.com/vi/' + v.id + '/hqdefault.jpg"><span></span>';
+  b.querySelector("span").textContent = v.title;
+  b.onclick = function(){ openVideo(v); };
+  list.appendChild(b);
+});
+
+function openVideo(v){
+  current = v;
+  document.getElementById("vtitle").textContent = v.title;
+  document.getElementById("player").innerHTML = "";
+  document.getElementById("gate").style.display = "block";
+  modal.classList.add("open");
+  let left = WAIT;
+  playBtn.disabled = true;
+  playBtn.textContent = left + " সেকেন্ড অপেক্ষা করুন";
+  clearInterval(timer);
+  timer = setInterval(function(){
+    left--;
+    if(left > 0){ playBtn.textContent = left + " সেকেন্ড অপেক্ষা করুন"; }
+    else { clearInterval(timer); playBtn.disabled = false; playBtn.textContent = "ভিডিও দেখুন"; }
+  }, 1000);
+}
+
+playBtn.onclick = function(){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("player").innerHTML =
+    '<iframe src="https://www.youtube.com/embed/' + current.id + '?autoplay=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+};
+
+function closeModal(){
+  clearInterval(timer);
+  document.getElementById("player").innerHTML = "";
+  modal.classList.remove("open");
+}
+document.getElementById("close").onclick = closeModal;
+modal.onclick = function(e){ if(e.target === modal) closeModal(); };
+</script>
+</body>
+</html>
